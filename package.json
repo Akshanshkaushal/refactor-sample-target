@@ -1,0 +1,7 @@
+{
+  "name": "refactor-sample-target",
+  "type": "module",
+  "scripts": {
+    "test": "node src/user-service.js"
+  }
+}
