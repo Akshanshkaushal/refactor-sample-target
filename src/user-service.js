@@ -1,26 +1,31 @@
-import fs from "fs";
+import fs from "fs/promises";
 
-export function loadUser(id, callback) {
-  fs.readFile("./data/users.json", "utf8", function (err, text) {
-    if (err) {
-      callback(err);
-      return;
-    }
+const USER_NOT_FOUND = "User not found";
 
+/**
+ * Loads a user by ID.
+ * @param {string} id - User ID.
+ * @returns {Promise<object>} User object.
+ */
+export async function loadUser(id) {
+  try {
+    const text = await fs.readFile("./data/users.json", "utf8");
     const users = JSON.parse(text);
-    const user = users.find(function (item) {
-      return item.id === id;
-    });
-
+    const user = users.find((item) => item.id === id);
     if (!user) {
-      callback(new Error("User not found"));
-      return;
+      throw new Error(USER_NOT_FOUND);
     }
-
-    callback(null, user);
-  });
+    return user;
+  } catch (error) {
+    throw error;
+  }
 }
 
+/**
+ * Formats user status based on role and login count.
+ * @param {object} user - User object.
+ * @returns {string} User status.
+ */
 export function formatStatus(user) {
   if (user.role === "admin") {
     return "ADMIN";
